@@ -36,11 +36,11 @@ Die Matrix verbindet die Anforderungen der hochgeladenen Dokumente mit Implement
 | NF-101 | Puffer-/Ereignisprotokolle, Ansichten und Textexport | `storage_monitor`, `storage_projects`, `storage_logging`, `logging_export` | Implementiert und getestet |
 | NF-102 | Lokale INI-Konfiguration und Einzelplatzdatenhaltung | `storage_config` | Implementiert und getestet |
 | NF-103 | Bedienbarkeit bei größeren Datenmengen | Keine belastbare Messung ohne quantitative Grenzwerte aus OF-05 | Offen; keine Abnahme behauptet |
-| NF-104 | Windows-Ziel, CMake-Installation und QtIFW-Paketierung | `packaging_config`, `smoke`, CMake-Installationslauf | Teilweise; frischer Windows-/Setup-Test und MariaDB-Serverkonzept offen |
+| NF-104 | Windows-Ziel, CMake-Installation und QtIFW-Paketierung | `packaging_config`, `cmake_connector`, `smoke`, CMake-Installationslauf | Teilweise; frischer Windows-/Setup-Test und MariaDB-Serverkonzept offen |
 
 ## Gesamtnachweis
 
-- 19 CTest-Einträge einschließlich Kern-, MariaDB-Integrations-, UI- und Paketdefinitionstests.
+- 20 CTest-Einträge einschließlich Kern-, MariaDB-Integrations-, UI-, Connector-Erkennungs- und Paketdefinitionstests.
 - Realer Offscreen-Programmstart mit lokaler MariaDB und temporärer Konfiguration außerhalb des Repositories.
 - CMake-Installation in einen separaten Staging-Bereich mit Anwendungsbinary, Beispiel-INI und Schema.
 - Kein Login, keine Google-API und keine Netzwerkverbindung außer zur konfigurierten MariaDB-Instanz.

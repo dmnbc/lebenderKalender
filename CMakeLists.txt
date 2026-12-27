@@ -30,6 +30,8 @@ add_library(lk_core
     src/planning/candidates.h
     src/planning/engine.cpp
     src/planning/engine.h
+    src/planning/schedule.cpp
+    src/planning/schedule.h
 )
 target_include_directories(lk_core PUBLIC src)
 target_link_libraries(lk_core PUBLIC Qt6::Core)
@@ -40,6 +42,8 @@ file(MAKE_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}/generated")
 configure_file(src/storage/schema_sql.h.in "${CMAKE_CURRENT_BINARY_DIR}/generated/schema_sql.h" @ONLY)
 
 add_library(lk_storage
+    src/storage/calendar_store.cpp
+    src/storage/calendar_store.h
     src/storage/config.cpp
     src/storage/config.h
     src/storage/database.cpp
@@ -84,6 +88,11 @@ if(BUILD_TESTING)
     lk_enable_warnings(test_planning)
     add_test(NAME planning_engine COMMAND test_planning)
 
+    add_executable(test_schedule tests/test_planning/tst_schedule.cpp)
+    target_link_libraries(test_schedule PRIVATE lk_core Qt6::Test)
+    lk_enable_warnings(test_schedule)
+    add_test(NAME planning_schedule COMMAND test_schedule)
+
     add_executable(test_timekeeping tests/test_planning/tst_timekeeping.cpp)
     target_link_libraries(test_timekeeping PRIVATE lk_core Qt6::Test)
     lk_enable_warnings(test_timekeeping)
@@ -103,6 +112,11 @@ if(BUILD_TESTING)
     target_link_libraries(test_time_store PRIVATE lk_storage Qt6::Test)
     lk_enable_warnings(test_time_store)
     add_test(NAME storage_timekeeping COMMAND test_time_store)
+
+    add_executable(test_calendar_store tests/test_storage/tst_calendar_store.cpp)
+    target_link_libraries(test_calendar_store PRIVATE lk_storage Qt6::Test)
+    lk_enable_warnings(test_calendar_store)
+    add_test(NAME storage_calendar COMMAND test_calendar_store)
 endif()
 
 install(TARGETS lebender-kalender RUNTIME DESTINATION bin)

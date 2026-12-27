@@ -23,6 +23,6 @@ ctest --test-dir build --output-on-failure
 
 ## Projektstatus
 
-WP-01 bis WP-05 sind umgesetzt: Das Qt-Widgets-Hauptfenster baut, MariaDB Connector/C ist eingebunden, das Schema wird versioniert angelegt, CRUD für alle Fach-Tabellen ist verfügbar und die QSettings-Konfiguration ist getestet. Die reine Planung unterstützt Vorwärts-/Rückwärtsrechnung, Splitting, Puffer und Warnungen. Timer, manuelle Zeiten, Kalenderblöcke, Soll-Ist-Vergleich und die Ereignisse E2/E3 sind ebenfalls durch Kern- und Integrationstests abgesichert. Alle CTest-Suites sind grün.
+WP-01 bis WP-06 sind umgesetzt: Das Qt-Widgets-Hauptfenster baut, MariaDB Connector/C ist eingebunden, das Schema wird versioniert angelegt, CRUD für alle Fach-Tabellen ist verfügbar und die QSettings-Konfiguration ist getestet. Die Planung unterstützt Vorwärts-/Rückwärtsrechnung, Splitting, Puffer und Warnungen. Zeiterfassung, Soll-Ist-Vergleich, E2/E3, Tag-/Wochen-/Monatsbereiche, Serientermine und transaktional abgesicherte Konfliktprüfung sind durch Kern- und Integrationstests abgedeckt. Alle neun CTest-Suites sind grün.
 
 Für den MariaDB-Integrationstest werden `LK_TEST_DB_USER` und optional `LK_TEST_DB_HOST`, `LK_TEST_DB_PORT`, `LK_TEST_DB_SCHEMA` und `LK_TEST_DB_PASSWORD` aus der Umgebung gelesen. Ohne `LK_TEST_DB_USER` wird nur dieser Integrationstest übersprungen; Zugangsdaten gehören nicht ins Repository.

@@ -1,6 +1,9 @@
 #include "storage/time_store.h"
 
+#include "storage/calendar_store.h"
 #include "storage/mapper.h"
+
+using namespace lk::planning;
 
 namespace lk::storage {
 
@@ -119,6 +122,14 @@ bool TimeStore::addCalendarBlock(const Block &block, Id &createdEntryId)
     storedBlock.fixed = true;
 
     bool ok = false;
+    const CalendarInput input = CalendarStore(m_storage).calendarInput(&ok);
+    if (!ok) {
+        m_lastError = m_storage.lastError();
+        return false;
+    }
+    if (!findConflicts(storedBlock, input).isEmpty()) {
+        return fail(QStringLiteral("Der Kalenderblock überschneidet sich mit einem fixierten Block oder einer Abwesenheit."));
+    }
     if (!m_storage.beginTransaction(&ok) || !ok) {
         m_lastError = m_storage.lastError();
         return false;

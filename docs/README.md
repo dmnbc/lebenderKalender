@@ -14,7 +14,7 @@ Für die Umsetzung gilt gemäß Umsetzungsspezifikat die Rangfolge Lastenheft vo
 
 - OP-01: Installertechnologie für WP-11.
 - OP-02: Feintuning der Vorschlagsregel für einen neuen Endtermin bei FA-311. Die dokumentierte Regel mit einem Puffer von fünf Arbeitstagen ist in WP-04 implementiert und getestet; eine fachliche Abweichung oder Feinjustierung ist weiterhin freigabepflichtig.
-- OP-03: Feiertagspflege; Vorschlag ist die manuelle Pflege über Dialog D5 für das laufende und das Folgejahr.
+- OP-03: Feiertagspflege. Die manuelle Pflege über Dialog D5 ist in WP-10 umgesetzt und kann für das laufende und die Folgejahre verwendet werden; ein zusätzlicher Import ist nicht implementiert.
 
 ## Ergänzend festgestellte technische Begrenzung
 

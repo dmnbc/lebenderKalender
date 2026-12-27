@@ -1,8 +1,11 @@
 #include "storage/calendar_store.h"
 
+#include "core/timekeeping.h"
 #include "storage/mapper.h"
 
 #include <QHash>
+
+#include <algorithm>
 
 using namespace lk::planning;
 
@@ -51,6 +54,17 @@ QList<Block> CalendarStore::blocks(bool *ok)
         return {};
     }
 
+    const QList<QVariantMap> entryRecords = m_storage.list(Table::Zeiterfassung, ok);
+    if (ok != nullptr && !*ok) {
+        m_lastError = m_storage.lastError();
+        return {};
+    }
+    const QList<QVariantMap> bufferRecords = m_storage.list(Table::Pufferprotokoll, ok);
+    if (ok != nullptr && !*ok) {
+        m_lastError = m_storage.lastError();
+        return {};
+    }
+
     QHash<Id, Activity> activities;
     for (const QVariantMap &record : activityRecords) {
         const Activity activity = activityFromRecord(record);
@@ -61,6 +75,26 @@ QList<Block> CalendarStore::blocks(bool *ok)
         const Project project = projectFromRecord(record);
         projects.insert(project.id, project);
     }
+    QList<TimeEntry> entries;
+    for (const QVariantMap &record : entryRecords) {
+        entries.append(timeEntryFromRecord(record));
+    }
+
+    const QDateTime now = QDateTime::currentDateTime();
+    QHash<Id, double> remainingByActivity;
+    for (auto iterator = activities.constBegin(); iterator != activities.constEnd(); ++iterator) {
+        const Activity &activity = iterator.value();
+        remainingByActivity.insert(activity.id,
+                                   std::max(0.0, activity.plannedHours - recordedHours(entries, activity.id, now)));
+    }
+    QHash<Id, BufferLog> latestBufferByProject;
+    for (const QVariantMap &record : bufferRecords) {
+        const BufferLog buffer = bufferLogFromRecord(record);
+        if (!latestBufferByProject.contains(buffer.projectId)
+            || buffer.timestamp > latestBufferByProject.value(buffer.projectId).timestamp) {
+            latestBufferByProject.insert(buffer.projectId, buffer);
+        }
+    }
 
     QList<Block> result;
     for (const QVariantMap &record : blockRecords) {
@@ -70,6 +104,8 @@ QList<Block> CalendarStore::blocks(bool *ok)
         block.projectId = activity.projectId;
         block.activityName = activity.name;
         block.projectName = project.name;
+        block.remainingHours = remainingByActivity.value(activity.id);
+        block.bufferHours = latestBufferByProject.value(project.id).bufferHours;
         result.append(block);
     }
     return result;

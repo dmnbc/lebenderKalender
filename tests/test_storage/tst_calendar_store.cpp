@@ -17,6 +17,7 @@ private slots:
     void initTestCase();
     void FA_203_conflictsAreRejectedBeforeInsert();
     void FA_202_seriesIsInsertedAtomically();
+    void exportMetadataUsesActualTimeAndLatestBuffer();
     void cleanupTestCase();
 
 private:
@@ -24,6 +25,7 @@ private:
     Block blockAt(const QDateTime &begin, const QDateTime &end);
 
     std::unique_ptr<Storage> m_storage;
+    Id m_projectId = 0;
     Id m_activityId = 0;
 };
 
@@ -67,10 +69,10 @@ void CalendarStoreTest::initTestCase()
     project.latestEnd = QDate(2027, 1, 31);
     project.createdAt = QDateTime(QDate(2027, 1, 4), QTime(8, 0));
     bool ok = false;
-    const Id projectId = m_storage->insert(Table::Projekt, toRecord(project), &ok);
+    m_projectId = m_storage->insert(Table::Projekt, toRecord(project), &ok);
     QVERIFY2(ok, qPrintable(m_storage->lastError()));
     Activity activity;
-    activity.projectId = projectId;
+    activity.projectId = m_projectId;
     activity.name = QStringLiteral("Planung");
     activity.plannedHours = 20.0;
     m_activityId = m_storage->insert(Table::Taetigkeit, toRecord(activity), &ok);
@@ -128,6 +130,37 @@ void CalendarStoreTest::FA_202_seriesIsInsertedAtomically()
     bool ok = false;
     QCOMPARE(store.blocks(&ok).size(), 5);
     QVERIFY(ok);
+}
+
+void CalendarStoreTest::exportMetadataUsesActualTimeAndLatestBuffer()
+{
+    TimeEntry entry;
+    entry.activityId = m_activityId;
+    entry.type = TimeEntryType::Manuell;
+    entry.begin = QDateTime(QDate(2027, 1, 4), QTime(8, 0));
+    entry.end = QDateTime(QDate(2027, 1, 4), QTime(9, 0));
+    bool ok = false;
+    QVERIFY(m_storage->insert(Table::Zeiterfassung, toRecord(entry), &ok) > 0);
+
+    BufferLog older;
+    older.projectId = m_projectId;
+    older.timestamp = QDateTime(QDate(2027, 1, 4), QTime(8, 0));
+    older.durationHours = 20.0;
+    older.latestEnd = QDate(2027, 1, 31);
+    older.calculatedEnd = QDate(2027, 1, 20).startOfDay();
+    older.bufferHours = 1.0;
+    QVERIFY(m_storage->insert(Table::Pufferprotokoll, toRecord(older), &ok) > 0);
+    BufferLog latest = older;
+    latest.id = 0;
+    latest.timestamp = older.timestamp.addDays(1);
+    latest.bufferHours = 3.25;
+    QVERIFY(m_storage->insert(Table::Pufferprotokoll, toRecord(latest), &ok) > 0);
+
+    const QList<Block> blocks = CalendarStore(*m_storage).blocks(&ok);
+    QVERIFY(ok);
+    QVERIFY(!blocks.isEmpty());
+    QCOMPARE(blocks.first().remainingHours, 19.0);
+    QCOMPARE(blocks.first().bufferHours, 3.25);
 }
 
 void CalendarStoreTest::cleanupTestCase()

@@ -70,23 +70,43 @@ target_include_directories(lk_storage PUBLIC src PRIVATE "${CMAKE_CURRENT_BINARY
 target_link_libraries(lk_storage PUBLIC lk_core Qt6::Core PkgConfig::MARIADB)
 lk_enable_warnings(lk_storage)
 
-add_executable(lebender-kalender
-    src/main.cpp
+add_library(lk_ui
+    src/ui/calendar_view_widget.cpp
+    src/ui/calendar_view_widget.h
+    src/ui/dialogs.cpp
+    src/ui/dialogs.h
     src/ui/mainwindow.cpp
     src/ui/mainwindow.h
 )
-target_include_directories(lebender-kalender PRIVATE src)
+target_include_directories(lk_ui PUBLIC src)
+target_link_libraries(lk_ui PUBLIC lk_storage Qt6::Widgets)
+lk_enable_warnings(lk_ui)
+
+add_executable(lebender-kalender
+    src/main.cpp
+)
 target_compile_definitions(lebender-kalender PRIVATE PROJECT_VERSION="${PROJECT_VERSION}")
-target_link_libraries(lebender-kalender PRIVATE lk_storage Qt6::Widgets)
+target_link_libraries(lebender-kalender PRIVATE lk_ui)
 lk_enable_warnings(lebender-kalender)
 
 if(BUILD_TESTING)
-    add_executable(test_smoke tests/test_smoke/tst_smoke.cpp src/ui/mainwindow.cpp src/ui/mainwindow.h)
-    target_include_directories(test_smoke PRIVATE src)
-    target_link_libraries(test_smoke PRIVATE Qt6::Widgets Qt6::Test PkgConfig::MARIADB)
+    add_executable(test_smoke tests/test_smoke/tst_smoke.cpp)
+    target_link_libraries(test_smoke PRIVATE lk_ui Qt6::Test PkgConfig::MARIADB)
     lk_enable_warnings(test_smoke)
     add_test(NAME smoke COMMAND test_smoke)
     set_tests_properties(smoke PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen")
+
+    add_executable(test_dialogs tests/test_ui/tst_dialogs.cpp)
+    target_link_libraries(test_dialogs PRIVATE lk_ui Qt6::Test)
+    lk_enable_warnings(test_dialogs)
+    add_test(NAME ui_dialogs COMMAND test_dialogs)
+    set_tests_properties(ui_dialogs PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen")
+
+    add_executable(test_mainwindow tests/test_ui/tst_mainwindow.cpp)
+    target_link_libraries(test_mainwindow PRIVATE lk_ui Qt6::Test)
+    lk_enable_warnings(test_mainwindow)
+    add_test(NAME ui_mainwindow COMMAND test_mainwindow)
+    set_tests_properties(ui_mainwindow PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen")
 
     add_executable(test_candidates tests/test_planning/tst_candidates.cpp)
     target_link_libraries(test_candidates PRIVATE lk_core Qt6::Test)

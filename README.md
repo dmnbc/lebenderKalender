@@ -23,4 +23,6 @@ ctest --test-dir build --output-on-failure
 
 ## Projektstatus
 
-WP-01 ist umgesetzt: Das Qt-Widgets-Hauptfenster baut, der MariaDB Connector/C ist eingebunden und der CTest-Smoke-Test ist grün. Weitere Arbeitspakete folgen in der Reihenfolge des Umsetzungsspezifikats.
+WP-01 und WP-02 sind umgesetzt: Das Qt-Widgets-Hauptfenster baut, MariaDB Connector/C ist eingebunden, das Schema wird versioniert angelegt, CRUD für alle Fach-Tabellen ist verfügbar und die QSettings-Konfiguration ist getestet. Die CTest-Suites sind grün.
+
+Für den MariaDB-Integrationstest werden `LK_TEST_DB_USER` und optional `LK_TEST_DB_HOST`, `LK_TEST_DB_PORT`, `LK_TEST_DB_SCHEMA` und `LK_TEST_DB_PASSWORD` aus der Umgebung gelesen. Ohne `LK_TEST_DB_USER` wird nur dieser Integrationstest übersprungen; Zugangsdaten gehören nicht ins Repository.

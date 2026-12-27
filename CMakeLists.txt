@@ -7,7 +7,7 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
 set(CMAKE_AUTOMOC ON)
 
-find_package(Qt6 REQUIRED COMPONENTS Widgets Test)
+find_package(Qt6 REQUIRED COMPONENTS Core Widgets Test)
 find_package(PkgConfig REQUIRED)
 pkg_check_modules(MARIADB REQUIRED IMPORTED_TARGET libmariadb)
 
@@ -21,6 +21,33 @@ function(lk_enable_warnings target)
     endif()
 endfunction()
 
+add_library(lk_core
+    src/core/types.cpp
+    src/core/types.h
+)
+target_include_directories(lk_core PUBLIC src)
+target_link_libraries(lk_core PUBLIC Qt6::Core)
+lk_enable_warnings(lk_core)
+
+file(READ "${CMAKE_CURRENT_SOURCE_DIR}/db/schema.sql" SCHEMA_SQL)
+file(MAKE_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}/generated")
+configure_file(src/storage/schema_sql.h.in "${CMAKE_CURRENT_BINARY_DIR}/generated/schema_sql.h" @ONLY)
+
+add_library(lk_storage
+    src/storage/config.cpp
+    src/storage/config.h
+    src/storage/database.cpp
+    src/storage/database.h
+    src/storage/mapper.cpp
+    src/storage/mapper.h
+    src/storage/storage.cpp
+    src/storage/storage.h
+    "${CMAKE_CURRENT_BINARY_DIR}/generated/schema_sql.h"
+)
+target_include_directories(lk_storage PUBLIC src PRIVATE "${CMAKE_CURRENT_BINARY_DIR}/generated")
+target_link_libraries(lk_storage PUBLIC lk_core Qt6::Core PkgConfig::MARIADB)
+lk_enable_warnings(lk_storage)
+
 add_executable(lebender-kalender
     src/main.cpp
     src/ui/mainwindow.cpp
@@ -28,7 +55,7 @@ add_executable(lebender-kalender
 )
 target_include_directories(lebender-kalender PRIVATE src)
 target_compile_definitions(lebender-kalender PRIVATE PROJECT_VERSION="${PROJECT_VERSION}")
-target_link_libraries(lebender-kalender PRIVATE Qt6::Widgets PkgConfig::MARIADB)
+target_link_libraries(lebender-kalender PRIVATE lk_storage Qt6::Widgets)
 lk_enable_warnings(lebender-kalender)
 
 if(BUILD_TESTING)
@@ -38,6 +65,18 @@ if(BUILD_TESTING)
     lk_enable_warnings(test_smoke)
     add_test(NAME smoke COMMAND test_smoke)
     set_tests_properties(smoke PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen")
+
+    add_executable(test_config tests/test_storage/tst_config.cpp)
+    target_link_libraries(test_config PRIVATE lk_storage Qt6::Test)
+    lk_enable_warnings(test_config)
+    add_test(NAME storage_config COMMAND test_config)
+
+    add_executable(test_storage tests/test_storage/tst_storage.cpp)
+    target_link_libraries(test_storage PRIVATE lk_storage Qt6::Test)
+    lk_enable_warnings(test_storage)
+    add_test(NAME storage_mariadb COMMAND test_storage)
 endif()
 
 install(TARGETS lebender-kalender RUNTIME DESTINATION bin)
+install(FILES config/beispiel.ini DESTINATION share/lebender-kalender)
+install(FILES db/schema.sql DESTINATION share/lebender-kalender)

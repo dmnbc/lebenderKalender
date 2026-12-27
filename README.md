@@ -22,6 +22,10 @@ cmake --build build
 ctest --test-dir build --output-on-failure
 ```
 
+## CI
+
+Der [GitHub-Actions-Workflow](.github/workflows/ci.yml) baut das Projekt unter Ubuntu 24.04, startet eine lokale MariaDB, führt alle CTest-Suites aus, prüft die Installation und startet die Anwendung im Offscreen-Modus. Der echte Windows-Setup-Test bleibt davon unberührt offen.
+
 ## Windows-Installer
 
 Die Auswahl für OP-01 ist Qt Installer Framework. Die [Anleitung zur Paketierung](packaging/qtifw/README.md) beschreibt `windeployqt`, `binarycreator` und die erforderlichen Pfade. Der MariaDB-Server ist derzeit eine Systemvoraussetzung; ein echter Setup-Lauf auf einem frischen Windows-System bleibt ein offener Abnahmetest.

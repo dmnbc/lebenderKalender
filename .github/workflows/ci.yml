@@ -1,0 +1,90 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    env:
+      LK_TEST_DB_USER: lk_test
+      LK_TEST_DB_SCHEMA: lebender_kalender_test
+      QT_QPA_PLATFORM: offscreen
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install dependencies
+        run: |
+          sudo apt-get update
+          sudo DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
+            cmake \
+            g++ \
+            ninja-build \
+            pkg-config \
+            qt6-base-dev \
+            libmariadb-dev \
+            mariadb-server \
+            libxkbcommon-dev \
+            libxkbcommon-x11-dev \
+            openssl
+
+      - name: Start local MariaDB
+        run: |
+          sudo service mariadb start
+          for attempt in {1..30}; do
+            if sudo mariadb-admin ping >/dev/null 2>&1; then
+              break
+            fi
+            sleep 1
+          done
+          sudo mariadb-admin ping
+          TEST_PASSWORD="$(openssl rand -hex 18)"
+          echo "LK_TEST_DB_PASSWORD=${TEST_PASSWORD}" >> "$GITHUB_ENV"
+          sudo mariadb -e "CREATE USER 'lk_test'@'localhost' IDENTIFIED BY '${TEST_PASSWORD}'; GRANT ALL PRIVILEGES ON \`lebender_kalender_test\`.* TO 'lk_test'@'localhost'; FLUSH PRIVILEGES;"
+
+      - name: Configure
+        run: cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Debug
+
+      - name: Build
+        run: cmake --build build
+
+      - name: Test
+        run: ctest --test-dir build --output-on-failure
+
+      - name: Install
+        run: |
+          cmake --install build --prefix "$RUNNER_TEMP/lk-install"
+          test -f "$RUNNER_TEMP/lk-install/bin/lebender-kalender"
+          test -f "$RUNNER_TEMP/lk-install/share/lebender-kalender/beispiel.ini"
+          test -f "$RUNNER_TEMP/lk-install/share/lebender-kalender/schema.sql"
+
+      - name: Smoke start
+        run: |
+          mkdir -p "$RUNNER_TEMP/lk-smoke/LebenderKalender"
+          cat > "$RUNNER_TEMP/lk-smoke/LebenderKalender/lebender-kalender.ini" <<EOF
+          [Database]
+          Host=localhost
+          Port=3306
+          Schema=lebender_kalender_test
+          User=lk_test
+          Password=${LK_TEST_DB_PASSWORD}
+
+          [Planning]
+          MinimumBlockMinutes=60
+          BufferWarningThreshold=0
+          EOF
+          chmod 600 "$RUNNER_TEMP/lk-smoke/LebenderKalender/lebender-kalender.ini"
+          set +e
+          XDG_DATA_HOME="$RUNNER_TEMP/lk-smoke" timeout 3s build/lebender-kalender
+          rc=$?
+          set -e
+          if [ "$rc" -ne 0 ] && [ "$rc" -ne 124 ]; then
+            exit "$rc"
+          fi

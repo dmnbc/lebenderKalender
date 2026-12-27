@@ -24,6 +24,8 @@ endfunction()
 add_library(lk_core
     src/core/types.cpp
     src/core/types.h
+    src/planning/candidates.cpp
+    src/planning/candidates.h
 )
 target_include_directories(lk_core PUBLIC src)
 target_link_libraries(lk_core PUBLIC Qt6::Core)
@@ -65,6 +67,11 @@ if(BUILD_TESTING)
     lk_enable_warnings(test_smoke)
     add_test(NAME smoke COMMAND test_smoke)
     set_tests_properties(smoke PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen")
+
+    add_executable(test_candidates tests/test_planning/tst_candidates.cpp)
+    target_link_libraries(test_candidates PRIVATE lk_core Qt6::Test)
+    lk_enable_warnings(test_candidates)
+    add_test(NAME planning_candidates COMMAND test_candidates)
 
     add_executable(test_config tests/test_storage/tst_config.cpp)
     target_link_libraries(test_config PRIVATE lk_storage Qt6::Test)

@@ -1,0 +1,11 @@
+build/
+cmake-build-*/
+.vscode/
+.idea/
+*.autosave
+*.user
+CMakeLists.txt.user*
+Testing/
+install/
+packages/
+config/local.ini

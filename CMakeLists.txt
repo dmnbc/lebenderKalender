@@ -28,6 +28,8 @@ add_library(lk_core
     src/core/timekeeping.h
     src/core/types.cpp
     src/core/types.h
+    src/ics/ics_export.cpp
+    src/ics/ics_export.h
     src/monitor/delay.cpp
     src/monitor/delay.h
     src/planning/candidates.cpp
@@ -110,6 +112,11 @@ if(BUILD_TESTING)
     target_link_libraries(test_lifecycle PRIVATE lk_core Qt6::Test)
     lk_enable_warnings(test_lifecycle)
     add_test(NAME core_lifecycle COMMAND test_lifecycle)
+
+    add_executable(test_ics tests/test_ics/tst_ics.cpp)
+    target_link_libraries(test_ics PRIVATE lk_core Qt6::Test)
+    lk_enable_warnings(test_ics)
+    add_test(NAME ics_export COMMAND test_ics)
 
     add_executable(test_delay tests/test_monitor/tst_delay.cpp)
     target_link_libraries(test_delay PRIVATE lk_core Qt6::Test)

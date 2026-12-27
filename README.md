@@ -10,6 +10,7 @@ Die verbindlichen Anforderungen und die vorgesehene Modulreihenfolge stehen in d
 - [Pflichtenheft, Version 1.0](docs/pflichtenheft-lebender-kalender-version-1-0.pdf)
 - [Umsetzungsspezifikat, Version 1.0](docs/umsetzungsspezifikat-lebender-kalender-version-1-0-vibe-code.pdf)
 - [Hinweise zu Dokumentenstand und offenen Punkten](docs/README.md)
+- [Traceability-Matrix und Nachweise](docs/traceability.md)
 
 ## Build und Tests
 

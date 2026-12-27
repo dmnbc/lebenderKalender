@@ -21,3 +21,4 @@ Für die Umsetzung gilt gemäß Umsetzungsspezifikat die Rangfolge Lastenheft vo
 - Die Dokumente definieren keinen endlichen Planungshorizont. Die Engine verwendet standardmäßig 3660 Tage pro Berechnung; der Wert ist Teil von `PlanningRequest` und in Tests gezielt begrenzbar. Eine fachlich abweichende Begrenzung bleibt zu klären.
 - Der Windows-Installer und das Starten auf einem frischen Windows-10/11-System können in der Linux-Sandbox nicht ausgeführt werden. Dieser Systemtest bleibt für die Abnahme offen.
 - Der MariaDB-Server ist derzeit eine Systemvoraussetzung und nicht im Installer enthalten. Ob er für die Anforderung „frisches Windows-System ohne manuelle Nachinstallation“ ebenfalls gebündelt werden muss, ist fachlich zu entscheiden.
+- Für NF-103 fehlen die quantitativen Grenzwerte aus OF-05. Ohne diese Werte ist keine belastbare Performance-Abnahme möglich; die Traceability-Matrix weist diesen Punkt deshalb als offen aus.

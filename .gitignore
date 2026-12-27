@@ -7,5 +7,5 @@ cmake-build-*/
 CMakeLists.txt.user*
 Testing/
 install/
-packages/
+/packages/
 config/local.ini

@@ -1,0 +1,7 @@
+#pragma once
+
+namespace lk::storage {
+
+inline constexpr const char *schemaSql = R"LK_SCHEMA(@SCHEMA_SQL@)LK_SCHEMA";
+
+}

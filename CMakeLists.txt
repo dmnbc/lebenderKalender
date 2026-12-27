@@ -22,6 +22,8 @@ function(lk_enable_warnings target)
 endfunction()
 
 add_library(lk_core
+    src/core/lifecycle.cpp
+    src/core/lifecycle.h
     src/core/timekeeping.cpp
     src/core/timekeeping.h
     src/core/types.cpp
@@ -50,6 +52,8 @@ add_library(lk_storage
     src/storage/database.h
     src/storage/mapper.cpp
     src/storage/mapper.h
+    src/storage/project_store.cpp
+    src/storage/project_store.h
     src/storage/storage.cpp
     src/storage/storage.h
     src/storage/time_store.cpp
@@ -98,6 +102,11 @@ if(BUILD_TESTING)
     lk_enable_warnings(test_timekeeping)
     add_test(NAME timekeeping_core COMMAND test_timekeeping)
 
+    add_executable(test_lifecycle tests/test_planning/tst_lifecycle.cpp)
+    target_link_libraries(test_lifecycle PRIVATE lk_core Qt6::Test)
+    lk_enable_warnings(test_lifecycle)
+    add_test(NAME core_lifecycle COMMAND test_lifecycle)
+
     add_executable(test_config tests/test_storage/tst_config.cpp)
     target_link_libraries(test_config PRIVATE lk_storage Qt6::Test)
     lk_enable_warnings(test_config)
@@ -117,6 +126,11 @@ if(BUILD_TESTING)
     target_link_libraries(test_calendar_store PRIVATE lk_storage Qt6::Test)
     lk_enable_warnings(test_calendar_store)
     add_test(NAME storage_calendar COMMAND test_calendar_store)
+
+    add_executable(test_project_store tests/test_storage/tst_project_store.cpp)
+    target_link_libraries(test_project_store PRIVATE lk_storage Qt6::Test)
+    lk_enable_warnings(test_project_store)
+    add_test(NAME storage_projects COMMAND test_project_store)
 endif()
 
 install(TARGETS lebender-kalender RUNTIME DESTINATION bin)

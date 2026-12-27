@@ -8,8 +8,8 @@ set(CMAKE_CXX_EXTENSIONS OFF)
 set(CMAKE_AUTOMOC ON)
 
 find_package(Qt6 REQUIRED COMPONENTS Core Widgets Test)
-find_package(PkgConfig REQUIRED)
-pkg_check_modules(MARIADB REQUIRED IMPORTED_TARGET libmariadb)
+list(APPEND CMAKE_MODULE_PATH "${CMAKE_CURRENT_SOURCE_DIR}/cmake")
+find_package(MariaDBConnector REQUIRED)
 
 include(CTest)
 
@@ -71,7 +71,7 @@ add_library(lk_storage
     "${CMAKE_CURRENT_BINARY_DIR}/generated/schema_sql.h"
 )
 target_include_directories(lk_storage PUBLIC src PRIVATE "${CMAKE_CURRENT_BINARY_DIR}/generated")
-target_link_libraries(lk_storage PUBLIC lk_core Qt6::Core PkgConfig::MARIADB)
+target_link_libraries(lk_storage PUBLIC lk_core Qt6::Core MariaDBConnector::Client)
 lk_enable_warnings(lk_storage)
 
 add_library(lk_ui
@@ -95,7 +95,7 @@ lk_enable_warnings(lebender-kalender)
 
 if(BUILD_TESTING)
     add_executable(test_smoke tests/test_smoke/tst_smoke.cpp)
-    target_link_libraries(test_smoke PRIVATE lk_ui Qt6::Test PkgConfig::MARIADB)
+    target_link_libraries(test_smoke PRIVATE lk_ui Qt6::Test MariaDBConnector::Client)
     lk_enable_warnings(test_smoke)
     add_test(NAME smoke COMMAND test_smoke)
     set_tests_properties(smoke PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen")
@@ -190,11 +190,17 @@ if(BUILD_TESTING)
     add_test(NAME packaging_config
         COMMAND "${CMAKE_COMMAND}" "-DREPO_ROOT:PATH=${CMAKE_CURRENT_SOURCE_DIR}"
                 -P "${CMAKE_CURRENT_SOURCE_DIR}/tests/packaging/test_packaging.cmake")
+
+    add_test(NAME cmake_connector
+        COMMAND "${CMAKE_COMMAND}"
+                "-DREPO_ROOT:PATH=${CMAKE_CURRENT_SOURCE_DIR}"
+                "-DTEST_BINARY_DIR:PATH=${CMAKE_CURRENT_BINARY_DIR}/connector-test"
+                -P "${CMAKE_CURRENT_SOURCE_DIR}/tests/cmake/test_find_mariadb_connector.cmake")
 endif()
 
 set(WINDEPLOYQT_EXECUTABLE "" CACHE FILEPATH "Pfad zu windeployqt.exe")
 set(QTIFW_BINARYCREATOR_EXECUTABLE "" CACHE FILEPATH "Pfad zu binarycreator.exe")
-set(MARIADB_RUNTIME_DLL "" CACHE FILEPATH "Pfad zur MariaDB-Connector/C-DLL")
+set(MARIADB_RUNTIME_DLL "${MariaDBConnector_RUNTIME_DLL}" CACHE FILEPATH "Pfad zur MariaDB-Connector/C-DLL")
 
 if(WIN32)
     find_program(POWERSHELL_EXECUTABLE NAMES pwsh powershell)
@@ -212,6 +218,20 @@ if(WIN32)
             COMMENT "Erstellt den Windows-Installer mit Qt Installer Framework"
         )
     endif()
+endif()
+
+if(WIN32 AND MariaDBConnector_RUNTIME_DLL)
+    get_property(lk_build_targets DIRECTORY PROPERTY BUILDSYSTEM_TARGETS)
+    foreach(lk_target IN LISTS lk_build_targets)
+        get_target_property(lk_target_type "${lk_target}" TYPE)
+        if(lk_target_type STREQUAL "EXECUTABLE")
+            add_custom_command(TARGET "${lk_target}" POST_BUILD
+                COMMAND "${CMAKE_COMMAND}" -E copy_if_different
+                        "${MariaDBConnector_RUNTIME_DLL}" "$<TARGET_FILE_DIR:${lk_target}>"
+                VERBATIM
+            )
+        endif()
+    endforeach()
 endif()
 
 install(TARGETS lebender-kalender RUNTIME DESTINATION bin)

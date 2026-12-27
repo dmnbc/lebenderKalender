@@ -14,13 +14,31 @@ Die verbindlichen Anforderungen und die vorgesehene Modulreihenfolge stehen in d
 
 ## Build und Tests
 
-Voraussetzungen sind CMake 3.21 oder neuer, ein C++20-Compiler, Qt 6 Widgets/Test, MariaDB Connector/C und Ninja.
+Voraussetzungen sind CMake 3.21 oder neuer, ein C++20-Compiler, Qt 6 Widgets/Test, das MariaDB-Connector/C-SDK und Ninja. `pkg-config` ist optional.
 
 ```bash
 cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Debug
 cmake --build build
 ctest --test-dir build --output-on-failure
 ```
+
+### Connector/C unter Windows und Qt Creator
+
+CMake durchsucht Standardpfade für MariaDB Connector/C und XAMPP. XAMPP stellt den Datenbankserver, aber nicht zwingend die Entwicklungsdateien bereit. Wird das SDK nicht automatisch gefunden, tragen Sie unter **Projects → Build & Run → Build → Additional CMake options** den tatsächlichen Installationspfad ein:
+
+```text
+-DMariaDBConnector_ROOT="C:/Program Files/MariaDB/MariaDB Connector C"
+```
+
+Alternativ können die drei Pfade einzeln gesetzt werden:
+
+```text
+-DMariaDBConnector_INCLUDE_DIR="C:/ConnectorC/include"
+-DMariaDBConnector_LIBRARY="C:/ConnectorC/lib/libmariadb.dll.a"
+-DMariaDBConnector_RUNTIME_DLL="C:/ConnectorC/bin/libmariadb.dll"
+```
+
+Der Dateiname der Import-Bibliothek kann je nach Connector-Paket und Compiler `.lib` oder `.dll.a` lauten. Eine gefundene Runtime-DLL kopiert CMake nach dem Build neben die Anwendungs- und Testprogramme. Andernfalls muss ihr Verzeichnis im `PATH` stehen.
 
 ## CI
 
@@ -32,6 +50,6 @@ Die Auswahl für OP-01 ist Qt Installer Framework. Die [Anleitung zur Paketierun
 
 ## Projektstatus
 
-WP-01 bis WP-11 sind umgesetzt: Das Qt-Widgets-Hauptfenster baut, MariaDB Connector/C ist eingebunden, das Schema wird versioniert angelegt, CRUD für alle Fach-Tabellen ist verfügbar und die QSettings-Konfiguration ist getestet. Planung, Zeiterfassung, Kalender, Konfliktprüfung, Projektlebenszyklus, Verzugsüberwachung und ICS-Export sind durch Kern- und Integrationstests abgedeckt. Das Hauptfenster enthält Projektliste, Kalenderansichten, Soll-Ist- und Protokollbereiche sowie das Timer-Widget. D1–D6 und die Belegungsvorschau sind integriert. Puffer- und Ereignisprotokolle lassen sich als Text exportieren; die QtIFW-Paketierung ist hinterlegt. Alle 19 CTest-Suites, die CMake-Installation und ein realer Offscreen-Programmstart mit MariaDB sind grün.
+WP-01 bis WP-11 sind umgesetzt: Das Qt-Widgets-Hauptfenster baut, MariaDB Connector/C ist eingebunden, das Schema wird versioniert angelegt, CRUD für alle Fach-Tabellen ist verfügbar und die QSettings-Konfiguration ist getestet. Planung, Zeiterfassung, Kalender, Konfliktprüfung, Projektlebenszyklus, Verzugsüberwachung und ICS-Export sind durch Kern- und Integrationstests abgedeckt. Das Hauptfenster enthält Projektliste, Kalenderansichten, Soll-Ist- und Protokollbereiche sowie das Timer-Widget. D1–D6 und die Belegungsvorschau sind integriert. Puffer- und Ereignisprotokolle lassen sich als Text exportieren; die QtIFW-Paketierung ist hinterlegt. Alle 20 CTest-Suites, die CMake-Installation und ein realer Offscreen-Programmstart mit MariaDB sind grün.
 
 Für den MariaDB-Integrationstest werden `LK_TEST_DB_USER` und optional `LK_TEST_DB_HOST`, `LK_TEST_DB_PORT`, `LK_TEST_DB_SCHEMA` und `LK_TEST_DB_PASSWORD` aus der Umgebung gelesen. Ohne `LK_TEST_DB_USER` wird nur dieser Integrationstest übersprungen; Zugangsdaten gehören nicht ins Repository.

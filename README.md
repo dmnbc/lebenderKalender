@@ -11,6 +11,16 @@ Die verbindlichen Anforderungen und die vorgesehene Modulreihenfolge stehen in d
 - [Umsetzungsspezifikat, Version 1.0](docs/umsetzungsspezifikat-lebender-kalender-version-1-0-vibe-code.pdf)
 - [Hinweise zu Dokumentenstand und offenen Punkten](docs/README.md)
 
+## Build und Tests
+
+Voraussetzungen sind CMake 3.21 oder neuer, ein C++20-Compiler, Qt 6 Widgets/Test, MariaDB Connector/C und Ninja.
+
+```bash
+cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Debug
+cmake --build build
+ctest --test-dir build --output-on-failure
+```
+
 ## Projektstatus
 
-Initialstand mit Projektdokumentation. Die Anwendung wird auf einem separaten `vibe/`-Branch in den Arbeitspaketen WP-01 bis WP-11 umgesetzt.
+WP-01 ist umgesetzt: Das Qt-Widgets-Hauptfenster baut, der MariaDB Connector/C ist eingebunden und der CTest-Smoke-Test ist grün. Weitere Arbeitspakete folgen in der Reihenfolge des Umsetzungsspezifikats.

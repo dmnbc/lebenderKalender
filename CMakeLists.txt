@@ -28,6 +28,8 @@ add_library(lk_core
     src/core/timekeeping.h
     src/core/types.cpp
     src/core/types.h
+    src/monitor/delay.cpp
+    src/monitor/delay.h
     src/planning/candidates.cpp
     src/planning/candidates.h
     src/planning/engine.cpp
@@ -52,6 +54,8 @@ add_library(lk_storage
     src/storage/database.h
     src/storage/mapper.cpp
     src/storage/mapper.h
+    src/storage/monitor_service.cpp
+    src/storage/monitor_service.h
     src/storage/project_store.cpp
     src/storage/project_store.h
     src/storage/storage.cpp
@@ -107,6 +111,11 @@ if(BUILD_TESTING)
     lk_enable_warnings(test_lifecycle)
     add_test(NAME core_lifecycle COMMAND test_lifecycle)
 
+    add_executable(test_delay tests/test_monitor/tst_delay.cpp)
+    target_link_libraries(test_delay PRIVATE lk_core Qt6::Test)
+    lk_enable_warnings(test_delay)
+    add_test(NAME monitor_delay COMMAND test_delay)
+
     add_executable(test_config tests/test_storage/tst_config.cpp)
     target_link_libraries(test_config PRIVATE lk_storage Qt6::Test)
     lk_enable_warnings(test_config)
@@ -131,6 +140,11 @@ if(BUILD_TESTING)
     target_link_libraries(test_project_store PRIVATE lk_storage Qt6::Test)
     lk_enable_warnings(test_project_store)
     add_test(NAME storage_projects COMMAND test_project_store)
+
+    add_executable(test_monitor_service tests/test_storage/tst_monitor_service.cpp)
+    target_link_libraries(test_monitor_service PRIVATE lk_storage Qt6::Test)
+    lk_enable_warnings(test_monitor_service)
+    add_test(NAME storage_monitor COMMAND test_monitor_service)
 endif()
 
 install(TARGETS lebender-kalender RUNTIME DESTINATION bin)

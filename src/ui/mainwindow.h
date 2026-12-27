@@ -60,6 +60,7 @@ private:
     void enterManualTime();
     void createAbsence();
     void exportIcs();
+    void exportLog();
     void toggleTimer();
 
     std::shared_ptr<lk::storage::Storage> m_storage;

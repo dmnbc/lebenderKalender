@@ -30,6 +30,8 @@ add_library(lk_core
     src/core/types.h
     src/ics/ics_export.cpp
     src/ics/ics_export.h
+    src/logging/log_export.cpp
+    src/logging/log_export.h
     src/monitor/delay.cpp
     src/monitor/delay.h
     src/planning/candidates.cpp
@@ -54,6 +56,8 @@ add_library(lk_storage
     src/storage/config.h
     src/storage/database.cpp
     src/storage/database.h
+    src/storage/log_store.cpp
+    src/storage/log_store.h
     src/storage/mapper.cpp
     src/storage/mapper.h
     src/storage/monitor_service.cpp
@@ -143,6 +147,11 @@ if(BUILD_TESTING)
     lk_enable_warnings(test_delay)
     add_test(NAME monitor_delay COMMAND test_delay)
 
+    add_executable(test_log_export tests/test_logging/tst_log_export.cpp)
+    target_link_libraries(test_log_export PRIVATE lk_core Qt6::Test)
+    lk_enable_warnings(test_log_export)
+    add_test(NAME logging_export COMMAND test_log_export)
+
     add_executable(test_config tests/test_storage/tst_config.cpp)
     target_link_libraries(test_config PRIVATE lk_storage Qt6::Test)
     lk_enable_warnings(test_config)
@@ -172,6 +181,37 @@ if(BUILD_TESTING)
     target_link_libraries(test_monitor_service PRIVATE lk_storage Qt6::Test)
     lk_enable_warnings(test_monitor_service)
     add_test(NAME storage_monitor COMMAND test_monitor_service)
+
+    add_executable(test_log_store tests/test_storage/tst_log_store.cpp)
+    target_link_libraries(test_log_store PRIVATE lk_storage Qt6::Test)
+    lk_enable_warnings(test_log_store)
+    add_test(NAME storage_logging COMMAND test_log_store)
+
+    add_test(NAME packaging_config
+        COMMAND "${CMAKE_COMMAND}" "-DREPO_ROOT:PATH=${CMAKE_CURRENT_SOURCE_DIR}"
+                -P "${CMAKE_CURRENT_SOURCE_DIR}/tests/packaging/test_packaging.cmake")
+endif()
+
+set(WINDEPLOYQT_EXECUTABLE "" CACHE FILEPATH "Pfad zu windeployqt.exe")
+set(QTIFW_BINARYCREATOR_EXECUTABLE "" CACHE FILEPATH "Pfad zu binarycreator.exe")
+set(MARIADB_RUNTIME_DLL "" CACHE FILEPATH "Pfad zur MariaDB-Connector/C-DLL")
+
+if(WIN32)
+    find_program(POWERSHELL_EXECUTABLE NAMES pwsh powershell)
+    if(POWERSHELL_EXECUTABLE)
+        add_custom_target(windows-installer
+            COMMAND "${POWERSHELL_EXECUTABLE}" -NoProfile -File
+                    "${CMAKE_CURRENT_SOURCE_DIR}/packaging/windows/build-installer.ps1"
+                    -BuildDir "${CMAKE_BINARY_DIR}"
+                    -Windeployqt "${WINDEPLOYQT_EXECUTABLE}"
+                    -Binarycreator "${QTIFW_BINARYCREATOR_EXECUTABLE}"
+                    -MariaDbDll "${MARIADB_RUNTIME_DLL}"
+                    -Configuration "$<CONFIG>"
+            USES_TERMINAL
+            VERBATIM
+            COMMENT "Erstellt den Windows-Installer mit Qt Installer Framework"
+        )
+    endif()
 endif()
 
 install(TARGETS lebender-kalender RUNTIME DESTINATION bin)

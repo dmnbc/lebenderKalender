@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Package>
+    <DisplayName>Lebender Kalender</DisplayName>
+    <Description>Zeiterfassung, Vorausplanung und automatische Projektterminierung für einen Anwender.</Description>
+    <Version>0.1.0</Version>
+    <Default>true</Default>
+    <Script>installscript.qs</Script>
+</Package>

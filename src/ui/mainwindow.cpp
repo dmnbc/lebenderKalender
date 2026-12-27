@@ -6,6 +6,7 @@
 #include "planning/engine.h"
 #include "planning/schedule.h"
 #include "storage/calendar_store.h"
+#include "storage/log_store.h"
 #include "storage/mapper.h"
 #include "storage/monitor_service.h"
 #include "storage/project_store.h"
@@ -159,7 +160,10 @@ MainWindow::MainWindow(QWidget *parent)
 
     QMenu *exportMenu = menuBar()->addMenu(QStringLiteral("Export"));
     QAction *icsAction = exportMenu->addAction(QStringLiteral("ICS"));
+    QAction *logAction = exportMenu->addAction(QStringLiteral("Protokoll als Text"));
+    logAction->setObjectName(QStringLiteral("exportLogAction"));
     connect(icsAction, &QAction::triggered, this, &MainWindow::exportIcs);
+    connect(logAction, &QAction::triggered, this, &MainWindow::exportLog);
     QMenu *helpMenu = menuBar()->addMenu(QStringLiteral("Hilfe"));
     QAction *aboutAction = helpMenu->addAction(QStringLiteral("Über Lebender Kalender"));
     connect(aboutAction, &QAction::triggered, this, [this]() {
@@ -967,6 +971,29 @@ void MainWindow::exportIcs()
     QMessageBox::information(this, QStringLiteral("ICS-Export"),
                              QStringLiteral("%1 fixierte Blöcke wurden exportiert. Die Datei kann jetzt in Google Kalender importiert werden.")
                                  .arg(selected.size()));
+    refreshLogs();
+}
+
+void MainWindow::exportLog()
+{
+    if (!storageReady()) {
+        return;
+    }
+    const QString path = QFileDialog::getSaveFileName(this, QStringLiteral("Protokoll speichern"),
+                                                      QStringLiteral("lebender-kalender-protokoll.txt"),
+                                                      QStringLiteral("Textdateien (*.txt)"));
+    if (path.isEmpty()) {
+        return;
+    }
+    recordEvent(QStringLiteral("Protokollexport"), path);
+    LogStore store(*m_storage);
+    QString error;
+    if (!store.exportText(path, &error)) {
+        showError(QStringLiteral("Protokollexport"), error);
+        return;
+    }
+    QMessageBox::information(this, QStringLiteral("Protokollexport"),
+                             QStringLiteral("Puffer- und Ereignisprotokoll wurden als UTF-8-Textdatei gespeichert."));
     refreshLogs();
 }
 

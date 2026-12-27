@@ -38,6 +38,7 @@ void MainWindowTest::FA_201_mainWindowContainsRequiredAreas()
     QVERIFY(window.findChild<QLabel *>(QStringLiteral("timerElapsedLabel")) != nullptr);
     QVERIFY(window.findChild<QLabel *>(QStringLiteral("todaySumLabel")) != nullptr);
     QVERIFY(window.findChild<QAction *>(QStringLiteral("planProjectAction")) != nullptr);
+    QVERIFY(window.findChild<QAction *>(QStringLiteral("exportLogAction")) != nullptr);
 
     QStringList menuTitles;
     for (QAction *action : window.menuBar()->actions()) {

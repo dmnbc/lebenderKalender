@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Installer>
+    <Name>LebenderKalender</Name>
+    <Version>0.1.0</Version>
+    <Title>Lebender Kalender</Title>
+    <Publisher>Detlef Kremer</Publisher>
+    <StartMenuDir>Lebender Kalender</StartMenuDir>
+    <TargetDir>@ApplicationsDir@/LebenderKalender</TargetDir>
+</Installer>

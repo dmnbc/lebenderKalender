@@ -21,8 +21,12 @@ cmake --build build
 ctest --test-dir build --output-on-failure
 ```
 
+## Windows-Installer
+
+Die Auswahl für OP-01 ist Qt Installer Framework. Die [Anleitung zur Paketierung](packaging/qtifw/README.md) beschreibt `windeployqt`, `binarycreator` und die erforderlichen Pfade. Der MariaDB-Server ist derzeit eine Systemvoraussetzung; ein echter Setup-Lauf auf einem frischen Windows-System bleibt ein offener Abnahmetest.
+
 ## Projektstatus
 
-WP-01 bis WP-10 sind umgesetzt: Das Qt-Widgets-Hauptfenster baut, MariaDB Connector/C ist eingebunden, das Schema wird versioniert angelegt, CRUD für alle Fach-Tabellen ist verfügbar und die QSettings-Konfiguration ist getestet. Planung, Zeiterfassung, Kalender, Konfliktprüfung, Projektlebenszyklus, Verzugsüberwachung und ICS-Export sind durch Kern- und Integrationstests abgedeckt. Das Hauptfenster enthält Projektliste, Tag-/Wochen-/Monatsansicht, Soll-Ist- und Protokollbereiche sowie das Timer-Widget. D1–D6 sind implementiert; die Projektterminierung zeigt Warnungen und die Belegungsvorschau vor dem Fixieren. Alle 16 CTest-Suites und ein realer Offscreen-Programmstart mit MariaDB sind grün.
+WP-01 bis WP-11 sind umgesetzt: Das Qt-Widgets-Hauptfenster baut, MariaDB Connector/C ist eingebunden, das Schema wird versioniert angelegt, CRUD für alle Fach-Tabellen ist verfügbar und die QSettings-Konfiguration ist getestet. Planung, Zeiterfassung, Kalender, Konfliktprüfung, Projektlebenszyklus, Verzugsüberwachung und ICS-Export sind durch Kern- und Integrationstests abgedeckt. Das Hauptfenster enthält Projektliste, Kalenderansichten, Soll-Ist- und Protokollbereiche sowie das Timer-Widget. D1–D6 und die Belegungsvorschau sind integriert. Puffer- und Ereignisprotokolle lassen sich als Text exportieren; die QtIFW-Paketierung ist hinterlegt. Alle 19 CTest-Suites, die CMake-Installation und ein realer Offscreen-Programmstart mit MariaDB sind grün.
 
 Für den MariaDB-Integrationstest werden `LK_TEST_DB_USER` und optional `LK_TEST_DB_HOST`, `LK_TEST_DB_PORT`, `LK_TEST_DB_SCHEMA` und `LK_TEST_DB_PASSWORD` aus der Umgebung gelesen. Ohne `LK_TEST_DB_USER` wird nur dieser Integrationstest übersprungen; Zugangsdaten gehören nicht ins Repository.

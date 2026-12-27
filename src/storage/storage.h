@@ -35,6 +35,9 @@ public:
     int insert(Table table, const QVariantMap &values, bool *ok = nullptr);
     bool update(Table table, Id id, const QVariantMap &values, bool *ok = nullptr);
     bool remove(Table table, Id id, bool *ok = nullptr);
+    bool beginTransaction(bool *ok = nullptr);
+    bool commit(bool *ok = nullptr);
+    bool rollback(bool *ok = nullptr);
 
 private:
     static QString tableName(Table table);

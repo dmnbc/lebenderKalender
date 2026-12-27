@@ -143,6 +143,27 @@ bool Storage::remove(Table table, Id id, bool *ok)
                           QStringLiteral("Der Datensatz konnte nicht gelöscht werden. Prüfen Sie abhängige Daten")), ok);
 }
 
+bool Storage::beginTransaction(bool *ok)
+{
+    m_lastError.clear();
+    return finish(execute(QStringLiteral("START TRANSACTION"),
+                          QStringLiteral("Die Datenbanktransaktion konnte nicht gestartet werden")), ok);
+}
+
+bool Storage::commit(bool *ok)
+{
+    m_lastError.clear();
+    return finish(execute(QStringLiteral("COMMIT"),
+                          QStringLiteral("Die Datenbanktransaktion konnte nicht abgeschlossen werden")), ok);
+}
+
+bool Storage::rollback(bool *ok)
+{
+    m_lastError.clear();
+    return finish(execute(QStringLiteral("ROLLBACK"),
+                          QStringLiteral("Die Datenbanktransaktion konnte nicht zurückgerollt werden")), ok);
+}
+
 QString Storage::tableName(Table table)
 {
     switch (table) {

@@ -22,6 +22,8 @@ function(lk_enable_warnings target)
 endfunction()
 
 add_library(lk_core
+    src/core/timekeeping.cpp
+    src/core/timekeeping.h
     src/core/types.cpp
     src/core/types.h
     src/planning/candidates.cpp
@@ -46,6 +48,8 @@ add_library(lk_storage
     src/storage/mapper.h
     src/storage/storage.cpp
     src/storage/storage.h
+    src/storage/time_store.cpp
+    src/storage/time_store.h
     "${CMAKE_CURRENT_BINARY_DIR}/generated/schema_sql.h"
 )
 target_include_directories(lk_storage PUBLIC src PRIVATE "${CMAKE_CURRENT_BINARY_DIR}/generated")
@@ -80,6 +84,11 @@ if(BUILD_TESTING)
     lk_enable_warnings(test_planning)
     add_test(NAME planning_engine COMMAND test_planning)
 
+    add_executable(test_timekeeping tests/test_planning/tst_timekeeping.cpp)
+    target_link_libraries(test_timekeeping PRIVATE lk_core Qt6::Test)
+    lk_enable_warnings(test_timekeeping)
+    add_test(NAME timekeeping_core COMMAND test_timekeeping)
+
     add_executable(test_config tests/test_storage/tst_config.cpp)
     target_link_libraries(test_config PRIVATE lk_storage Qt6::Test)
     lk_enable_warnings(test_config)
@@ -89,6 +98,11 @@ if(BUILD_TESTING)
     target_link_libraries(test_storage PRIVATE lk_storage Qt6::Test)
     lk_enable_warnings(test_storage)
     add_test(NAME storage_mariadb COMMAND test_storage)
+
+    add_executable(test_time_store tests/test_storage/tst_time_store.cpp)
+    target_link_libraries(test_time_store PRIVATE lk_storage Qt6::Test)
+    lk_enable_warnings(test_time_store)
+    add_test(NAME storage_timekeeping COMMAND test_time_store)
 endif()
 
 install(TARGETS lebender-kalender RUNTIME DESTINATION bin)

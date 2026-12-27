@@ -23,6 +23,6 @@ ctest --test-dir build --output-on-failure
 
 ## Projektstatus
 
-WP-01 bis WP-03 sind umgesetzt: Das Qt-Widgets-Hauptfenster baut, MariaDB Connector/C ist eingebunden, das Schema wird versioniert angelegt, CRUD für alle Fach-Tabellen ist verfügbar und die QSettings-Konfiguration ist getestet. Die reine Kandidatenzeitberechnung berücksichtigt Arbeitszeitfenster, fixierte Blöcke und Abwesenheiten. Alle CTest-Suites sind grün.
+WP-01 bis WP-04 sind umgesetzt: Das Qt-Widgets-Hauptfenster baut, MariaDB Connector/C ist eingebunden, das Schema wird versioniert angelegt, CRUD für alle Fach-Tabellen ist verfügbar und die QSettings-Konfiguration ist getestet. Die reine Planung berücksichtigt Arbeitszeitfenster, fixierte Blöcke und Abwesenheiten und unterstützt Vorwärts-/Rückwärtsrechnung, Splitting, Puffer und Warnungen. Alle CTest-Suites sind grün.
 
 Für den MariaDB-Integrationstest werden `LK_TEST_DB_USER` und optional `LK_TEST_DB_HOST`, `LK_TEST_DB_PORT`, `LK_TEST_DB_SCHEMA` und `LK_TEST_DB_PASSWORD` aus der Umgebung gelesen. Ohne `LK_TEST_DB_USER` wird nur dieser Integrationstest übersprungen; Zugangsdaten gehören nicht ins Repository.

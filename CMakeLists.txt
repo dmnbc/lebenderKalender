@@ -26,6 +26,8 @@ add_library(lk_core
     src/core/types.h
     src/planning/candidates.cpp
     src/planning/candidates.h
+    src/planning/engine.cpp
+    src/planning/engine.h
 )
 target_include_directories(lk_core PUBLIC src)
 target_link_libraries(lk_core PUBLIC Qt6::Core)
@@ -72,6 +74,11 @@ if(BUILD_TESTING)
     target_link_libraries(test_candidates PRIVATE lk_core Qt6::Test)
     lk_enable_warnings(test_candidates)
     add_test(NAME planning_candidates COMMAND test_candidates)
+
+    add_executable(test_planning tests/test_planning/tst_engine.cpp)
+    target_link_libraries(test_planning PRIVATE lk_core Qt6::Test)
+    lk_enable_warnings(test_planning)
+    add_test(NAME planning_engine COMMAND test_planning)
 
     add_executable(test_config tests/test_storage/tst_config.cpp)
     target_link_libraries(test_config PRIVATE lk_storage Qt6::Test)

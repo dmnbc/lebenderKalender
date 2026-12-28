@@ -16,11 +16,15 @@ Die verbindlichen Anforderungen und die vorgesehene Modulreihenfolge stehen in d
 
 Voraussetzungen sind CMake 3.21 oder neuer, ein C++20-Compiler, Qt 6 Widgets/Test, das MariaDB-Connector/C-SDK und Ninja. `pkg-config` ist optional.
 
+Die versionierten Presets legen Generator, Buildtyp und Buildverzeichnis gemeinsam fest:
+
 ```bash
-cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Debug
-cmake --build build
-ctest --test-dir build --output-on-failure
+cmake --preset ninja-debug
+cmake --build --preset ninja-debug
+ctest --preset ninja-debug
 ```
+
+Unter Windows prüft `tools/build.ps1` die Werkzeug- und Qt-Pfade, konfiguriert das passende Preset und baut erst danach. Die [Windows-Buildanleitung](docs/windows-build.md) enthält den empfohlenen Aufruf, die Qt-Creator-Einstellung und die Zuordnung der bisherigen Fehlermeldungen.
 
 ### Connector/C unter Windows und Qt Creator
 

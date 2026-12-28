@@ -49,18 +49,12 @@ jobs:
           echo "LK_TEST_DB_PASSWORD=${TEST_PASSWORD}" >> "$GITHUB_ENV"
           sudo mariadb -e "CREATE USER 'lk_test'@'localhost' IDENTIFIED BY '${TEST_PASSWORD}'; GRANT ALL PRIVILEGES ON \`lebender_kalender_test\`.* TO 'lk_test'@'localhost'; FLUSH PRIVILEGES;"
 
-      - name: Configure
-        run: cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Debug
-
-      - name: Build
-        run: cmake --build build
-
-      - name: Test
-        run: ctest --test-dir build --output-on-failure
+      - name: Configure, build and test
+        run: pwsh -NoProfile -File ./tools/build.ps1 -Tests
 
       - name: Install
         run: |
-          cmake --install build --prefix "$RUNNER_TEMP/lk-install"
+          cmake --install build/ninja-debug --prefix "$RUNNER_TEMP/lk-install"
           test -f "$RUNNER_TEMP/lk-install/bin/lebender-kalender"
           test -f "$RUNNER_TEMP/lk-install/share/lebender-kalender/beispiel.ini"
           test -f "$RUNNER_TEMP/lk-install/share/lebender-kalender/schema.sql"
@@ -82,7 +76,7 @@ jobs:
           EOF
           chmod 600 "$RUNNER_TEMP/lk-smoke/LebenderKalender/lebender-kalender.ini"
           set +e
-          XDG_DATA_HOME="$RUNNER_TEMP/lk-smoke" timeout 3s build/lebender-kalender
+          XDG_DATA_HOME="$RUNNER_TEMP/lk-smoke" timeout 3s build/ninja-debug/lebender-kalender
           rc=$?
           set -e
           if [ "$rc" -ne 0 ] && [ "$rc" -ne 124 ]; then

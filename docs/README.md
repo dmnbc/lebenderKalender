@@ -18,6 +18,7 @@ Für die Umsetzung gilt gemäß Umsetzungsspezifikat die Rangfolge Lastenheft vo
 
 ## Ergänzend festgestellte technische Begrenzung
 
+- Die diskutierte Migration auf QMYSQL ist vorerst vertagt. Bis zu einer späteren ausdrücklichen Änderung bleibt MariaDB Connector/C gemäß Pflichtenheft Kapitel 6.3 verbindlich.
 - Die Dokumente definieren keinen endlichen Planungshorizont. Die Engine verwendet standardmäßig 3660 Tage pro Berechnung; der Wert ist Teil von `PlanningRequest` und in Tests gezielt begrenzbar. Eine fachlich abweichende Begrenzung bleibt zu klären.
 - Der Windows-Installer und das Starten auf einem frischen Windows-10/11-System können in der Linux-Sandbox nicht ausgeführt werden. Dieser Systemtest bleibt für die Abnahme offen.
 - Der MariaDB-Server ist derzeit eine Systemvoraussetzung und nicht im Installer enthalten. Ob er für die Anforderung „frisches Windows-System ohne manuelle Nachinstallation“ ebenfalls gebündelt werden muss, ist fachlich zu entscheiden.

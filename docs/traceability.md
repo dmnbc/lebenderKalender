@@ -36,7 +36,7 @@ Die Matrix verbindet die Anforderungen der hochgeladenen Dokumente mit Implement
 | NF-101 | Puffer-/Ereignisprotokolle, Ansichten und Textexport | `storage_monitor`, `storage_projects`, `storage_logging`, `logging_export` | Implementiert und getestet |
 | NF-102 | Lokale INI-Konfiguration und Einzelplatzdatenhaltung | `storage_config` | Implementiert und getestet |
 | NF-103 | Bedienbarkeit bei größeren Datenmengen | Keine belastbare Messung ohne quantitative Grenzwerte aus OF-05 | Offen; keine Abnahme behauptet |
-| NF-104 | Windows-Ziel, CMake-Installation und QtIFW-Paketierung | `packaging_config`, `cmake_connector`, `smoke`, CMake-Installationslauf | Teilweise; frischer Windows-/Setup-Test und MariaDB-Serverkonzept offen |
+| NF-104 | Windows-Ziel, versionierte Ninja-Presets, geprüfte Build-Pfade, CMake-Installation und QtIFW-Paketierung | `packaging_config`, `cmake_connector`, `smoke`, CI mit `tools/build.ps1` und `ninja-debug`, CMake-Installationslauf | Teilweise; frischer Windows-/Setup-Test und MariaDB-Serverkonzept offen |
 
 ## Gesamtnachweis
 
